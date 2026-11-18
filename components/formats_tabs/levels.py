@@ -4,9 +4,10 @@ from dash import html, dcc
 from utils.calculations import (
     risk_levels,
     preservation_levels,
+    category_levels
 )
 
-from components.charts import create_bar_chart
+from components.charts import create_bar_chart, create_donut_chart
 from components.cards import create_kpi_card
 # ---------------------------------------------------
 # Format Levels Layout
@@ -15,6 +16,7 @@ def layout(df):
 
   risk_counts = risk_levels(df)
   preservation_counts = preservation_levels(df)
+  category_counts = category_levels(df)
 
   risk_fig = create_bar_chart(
   risk_counts, "Risk Level", "Number of Files", "Risk Levels"
@@ -42,6 +44,33 @@ def layout(df):
           for level in preservation_counts["Preservation Level"]
       ],
   )
+
+  category_fig = create_donut_chart(
+    category_counts,
+        "Category",
+        "Category Totals",
+        "Category Breakdown" 
+    )
+
+  category_fig.update_layout(
+    height=500,
+    margin=dict(
+        t=40,
+        b=10,
+        l=0,
+        r=0
+    ),
+    # legend=dict(
+    #     orientation="v",
+    #     x=0.82,
+    #     y=0.5,
+    #     xanchor="left",
+    #     yanchor="middle"
+    # )
+  )
+  category_fig.update_traces(
+    textfont_size=14,
+)
     
   return dbc.Container(
     [
@@ -97,6 +126,27 @@ def layout(df):
             ),
           ]
         ),
+        dbc.Row(
+          [
+            dbc.Col(
+              dbc.Card (
+                [
+                dbc.CardHeader("Category Breakdown"),
+                dbc.CardBody(dcc.Graph(
+                    figure=category_fig,
+                    config={"responsive": True},
+                    style={"width": "100%"}
+                    ),
+                  ),
+                  ]
+              ),
+                width=6,
+                className="mt-3 offset-3"
+            ),
+        ]
+      ),
       ],
       fluid=True,
+
+      
   )

@@ -186,22 +186,16 @@ layout = dbc.Container(
                   ),
                   dbc.Col(
                     create_kpi_card(
-                    "Review", recommendation_kpis["Review"]
-                    ),
-                    width=6,
+                    "Low Priority", recommendation_kpis["Low priority"]
                   ),
+                    width=6,
+                    ),
                 ],
                 className="mb-4",
               ),
               
               dbc.Row(
                 [
-                  dbc.Col(
-                    create_kpi_card(
-                    "Low Priority", recommendation_kpis["Low priority"]
-                  ),
-                    width=6,
-                ),
                 dbc.Col(
                   create_kpi_card(
                   "Do Not Prioritize", recommendation_kpis["Do not prioritize"]

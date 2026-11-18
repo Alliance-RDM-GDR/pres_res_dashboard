@@ -4,10 +4,11 @@ import dash_bootstrap_components as dbc
 
 from utils.data_loader import load_format_level_data, load_format_id_data, load_crdc_format_stats_data
 
-from utils.calculations import (
-    risk_levels,
-    preservation_levels,
-)
+# from utils.calculations import (
+#     risk_levels,
+#     preservation_levels,
+#     category_levels,
+# )
 
 from components.formats_tabs import (
     overview,
@@ -26,8 +27,10 @@ dash.register_page(__name__, path="/formats", name="Formats")
 df = load_format_level_data()
 id_df = load_format_id_data()
 
-risk_counts = risk_levels(df)
-preservation_counts = preservation_levels(df)
+# risk_counts = risk_levels(df)
+# preservation_counts = preservation_levels(df)
+# category_counts = category_levels(df)
+
 mapping_df = load_crdc_format_stats_data()
 
 # ---------------------------------------------------

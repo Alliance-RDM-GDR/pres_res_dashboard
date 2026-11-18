@@ -337,6 +337,7 @@ def load_collection_stats_data():
     df = load_sheet("collection_stats")
 
     return df
+
 # ---------------------------------------------------
 # CRDC - Format Mapping Stats
 # ---------------------------------------------------

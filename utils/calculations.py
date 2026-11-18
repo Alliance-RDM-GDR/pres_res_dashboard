@@ -288,17 +288,35 @@ def preservation_levels(df):
   return preservation_counts
 
 # ---------------------------------------------------
+# Category Levels
+# ---------------------------------------------------
+def category_levels(df):
+
+    category_df = (
+        df[
+            [
+              "Category",
+              "Category Totals",
+            ]
+        ]
+        .dropna(subset=["Category"])
+        .drop_duplicates()
+        .copy()
+    )
+
+    category_df["Category Totals"] = pd.to_numeric(
+        category_df["Category Totals"],
+        errors="coerce"
+    )
+    return category_df
+
+# ---------------------------------------------------
 # Appraisal Form
 # ---------------------------------------------------
 def get_recommendation_kpis(form_df):
     return {
         "Consider preservation": form_df.loc[
             form_df["preservation_recommendation"] == "Consider preservation",
-            "recommendation_totals"
-        ].iloc[0],
-        
-        "Review": form_df.loc[
-            form_df["preservation_recommendation"] == "Review",
             "recommendation_totals"
         ].iloc[0],
 
@@ -311,10 +329,6 @@ def get_recommendation_kpis(form_df):
             form_df["preservation_recommendation"] == "Preserve - plan resources",
             "recommendation_totals"
         ].iloc[0],
-        #  "Preserve - resource intensive": form_df.loc[
-        #     form_df["preservation_recommendation"] == "Preserve - resource intensive",
-        #     "recommendation_totals"
-        # ].iloc[0],
 
         "Low priority": form_df.loc[
             form_df["preservation_recommendation"] == "Low priority",
