@@ -4,12 +4,6 @@ import dash_bootstrap_components as dbc
 
 from utils.data_loader import load_format_level_data, load_format_id_data, load_crdc_format_stats_data
 
-# from utils.calculations import (
-#     risk_levels,
-#     preservation_levels,
-#     category_levels,
-# )
-
 from components.formats_tabs import (
     overview,
     levels,

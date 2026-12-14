@@ -18,7 +18,8 @@ SHEET_TABS = {
     "format_calc": "899935805",
     "dataset_metrics": "426469201",
     "size_range": "1248493435",
-    "collection_stats": "365592660"
+    "collection_stats": "365592660",
+    "ram_scores": "1601380217"
 }
 
 def load_sheet(tab_name):
@@ -344,4 +345,13 @@ def load_collection_stats_data():
 def load_crdc_format_stats_data():
     df = pd.read_csv("data/Format - CRDC Mapping - Cross Tab.csv")
 
+    return df
+
+# ---------------------------------------------------
+# DPC RAM Scores
+# ---------------------------------------------------
+def load_dpc_ram_data():
+
+    df = load_sheet("ram_scores")
+  
     return df

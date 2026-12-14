@@ -1,78 +1,68 @@
 import dash_bootstrap_components as dbc
 from dash import html, dcc
 
-from utils.calculations import (
-    risk_levels,
-    preservation_levels,
-    category_levels
-)
-
+from utils.calculations import category_levels
 from components.charts import create_bar_chart, create_donut_chart
 from components.cards import create_kpi_card
+
 # ---------------------------------------------------
 # Format Levels Layout
 # ---------------------------------------------------
 def layout(df):
+    category_counts = category_levels(df)
 
-  risk_counts = risk_levels(df)
-  preservation_counts = preservation_levels(df)
-  category_counts = category_levels(df)
+    # 1. Clean Risk Data & Create Chart
+    # Update "Risk Totals" if your new column has a slightly different header
+    risk_df = df[["Risk Level", "Risk Total"]].dropna()
 
-  risk_fig = create_bar_chart(
-  risk_counts, "Risk Level", "Number of Files", "Risk Levels"
-)
-
-  risk_colors = {"Low": "#154a4a", "Medium": "#D6AB00", "High": "#B3021A"}
-
-  risk_fig.update_traces(
-    width=0.4,
-    marker_color=[
-        risk_colors.get(level, "#D6AB00") for level in risk_counts["Risk Level"]
-    ],
-)
-
-  pres_fig = create_bar_chart(
-        preservation_counts, "Preservation Level", "Number of Files", "Preservation Levels"
-)
-
-  pres_colors = {"Full": "#154a4a", "Watch": "#D6AB00", "Basic": "#B3021A"}
-
-  pres_fig.update_traces(
-      width=0.4,
-      marker_color=[
-          pres_colors.get(level, "#D6AB00")
-          for level in preservation_counts["Preservation Level"]
-      ],
-  )
-
-  category_fig = create_donut_chart(
-    category_counts,
-        "Category",
-        "Category Totals",
-        "Category Breakdown" 
+    risk_fig = create_bar_chart(
+        risk_df, "Risk Level", "Risk Total", "Risk Levels"
     )
 
-  category_fig.update_layout(
-    height=500,
-    margin=dict(
-        t=40,
-        b=10,
-        l=0,
-        r=0
-    ),
-    # legend=dict(
-    #     orientation="v",
-    #     x=0.82,
-    #     y=0.5,
-    #     xanchor="left",
-    #     yanchor="middle"
-    # )
-  )
-  category_fig.update_traces(
-    textfont_size=14,
-)
-    
-  return dbc.Container(
+    # Updated key from "Medium" to "Moderate"
+    risk_colors = {"Low": "#154a4a", "Moderate": "#D6AB00", "High": "#B3021A"}
+
+    risk_fig.update_traces(
+        width=0.4,
+        marker_color=[
+            risk_colors.get(str(level).strip(), "#D6AB00")
+            for level in risk_df["Risk Level"]
+        ],
+    )
+
+    # 2. Clean Preservation Data & Create Chart
+    # Update "Preservation Totals" if your new column has a slightly different header
+    pres_df = df[["Preservation Level", "Pres Total"]].dropna()
+
+    pres_fig = create_bar_chart(
+        pres_df, "Preservation Level", "Pres Total", "Preservation Levels"
+    )
+
+    pres_colors = {"Full": "#154a4a", "Watch": "#D6AB00", "Basic": "#B3021A"}
+
+    pres_fig.update_traces(
+        width=0.4,
+        marker_color=[
+            pres_colors.get(str(level).strip(), "#D6AB00")
+            for level in pres_df["Preservation Level"]
+        ],
+    )
+
+    # 3. Category Donut Chart
+    category_fig = create_donut_chart(
+        category_counts,
+        "Category",
+        "Category Totals",
+        "Category Breakdown",
+    )
+
+    category_fig.update_layout(
+        height=500,
+        margin=dict(t=40, b=10, l=0, r=0),
+    )
+    category_fig.update_traces(textfont_size=14)
+      
+    return dbc.Container(
     [
 
       dbc.Row(

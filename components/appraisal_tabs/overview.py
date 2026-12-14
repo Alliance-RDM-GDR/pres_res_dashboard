@@ -2,7 +2,7 @@ import dash_bootstrap_components as dbc
 from dash import html, dcc
 
 from components.cards import create_kpi_card
-from components.charts import create_line_chart, create_donut_chart
+from components.charts import create_line_chart
 
 # ---------------------------------------------------
 # Overview Tab Layout

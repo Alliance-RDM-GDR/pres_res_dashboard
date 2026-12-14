@@ -5,10 +5,10 @@ from dash import dcc
 
 import plotly.express as px
 import plotly.io as pio
+import plotly.graph_objects as go
+
 
 pio.templates.default = "plotly_white"
-
-import plotly.io as pio
 
 # Set a global font family for every chart generated in the app
 FONT_FAMILY = "Montserrat"
@@ -167,6 +167,46 @@ def create_bar_chart(
 
     return fig
 
+# ---------------------------------------------------
+# Grouped Bar Chart
+# ---------------------------------------------------
+def create_grouped_bar_chart(
+    df,
+    x_col,
+    y_cols,
+    # title,
+    x_title=None,
+    y_title=None,
+    category_order=None,
+):
+
+    fig = px.bar(
+        df,
+        x=x_col,
+        y=y_cols,
+        barmode="group",
+        # title=title,
+        labels={
+            x_col: x_title or x_col,
+            "value": y_title or "Value",
+            "variable": "Category",
+        },
+        category_orders=(
+            {x_col: category_order}
+            if category_order is not None
+            else None
+        ),
+         color_discrete_sequence=DPS_COLORS,
+    )
+
+    fig.update_layout(
+      template="plotly_white",
+      barmode="group",
+      legend_title="",
+      margin=dict(l=40, r=20, t=60, b=40),
+)
+
+    return fig
 # ---------------------------------------------------
 # Horizontal Chart
 # ---------------------------------------------------
@@ -510,11 +550,6 @@ def create_response_distribution_chart(df, selected_year):
       values="Count",
       hole=0.45,
   )
-
-  # fig.update_traces(
-  #     marker=dict(colors=["#006666", "#F37D53", "#D6AB00", "#51BE9C"])
-  # )
-
   return fig
 
 #Processing
@@ -601,3 +636,129 @@ def create_processing_trend_chart(df, metric="count"):
         fig.update_yaxes(ticksuffix="%")
 
     return fig
+
+# ---------------------------------------------------
+# DPC RAM CHARTS
+# ---------------------------------------------------
+
+
+def create_ram_radar_chart(
+    current_df,
+    previous_df=None,
+):
+    current = current_df.dropna(
+        subset=["current_level"]
+    ).copy()
+
+    current["assessment"] = "Selected assessment"
+
+    radar_data = [current]
+
+    if previous_df is not None and not previous_df.empty:
+        previous = previous_df.dropna(
+            subset=["current_level"]
+        ).copy()
+
+        previous["assessment"] = "Previous assessment"
+
+        radar_data.append(previous)
+
+    radar_df = pd.concat(radar_data, ignore_index=True)
+
+    capability_order = (
+        current["capability_id"]
+        .drop_duplicates()
+        .tolist()
+    )
+
+    fig = px.line_polar(
+        radar_df,
+        r="current_level",
+        theta="capability_id",
+        color="assessment",
+        line_close=True,
+        category_orders={
+            "capability_id": capability_order,
+            "assessment": [
+                "Previous assessment",
+                "Selected assessment",
+            ],
+        },
+        color_discrete_map={
+            "Selected assessment": DPS_COLORS[0],
+            "Previous assessment": DPS_COLORS[3],
+        },
+    )
+
+    fig.update_traces(fill="toself")
+
+    fig.update_layout(
+        polar=dict(
+            radialaxis=dict(
+                visible=True,
+                range=[0, 4],
+                dtick=1,
+            )
+        ),
+        legend_title_text="",
+        margin=dict(l=40, r=40, t=30, b=30),
+    )
+
+    return fig
+
+
+def create_ram_capability_sparklines(df):
+
+    trend_df = (
+        df.dropna(subset=["current_level"])
+        .copy()
+    )
+
+    trend_df["assessment_date"] = pd.to_datetime(
+        trend_df["assessment_date"]
+    )
+
+    trend_df["capability_title"] = (
+        trend_df["capability_id"].astype(str)
+        + " – "
+        + trend_df["capability_text"].astype(str)
+    )
+
+    trend_df = trend_df.sort_values("assessment_date")
+
+    figures = {}
+
+    for capability in trend_df["capability_title"].unique():
+
+        capability_df = trend_df[
+            trend_df["capability_title"] == capability
+        ]
+
+        fig = px.line(
+            capability_df,
+            x="assessment_date",
+            y="current_level",
+            markers=True,
+        )
+
+        fig.update_traces(
+            line=dict(color=DPS_COLORS[0], width=2),
+            marker=dict(size=8),
+        )
+
+        fig.update_layout(
+            # title=capability,
+            height=110,
+            showlegend=False,
+            margin=dict(l=5, r=5, t=25, b=5),
+            xaxis=dict(visible=False),
+            yaxis=dict(
+                visible=False,
+                range=[0, 4],
+                dtick=1,
+            ),
+        )
+
+        figures[capability] = fig
+
+    return figures

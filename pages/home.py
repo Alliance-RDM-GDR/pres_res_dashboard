@@ -4,11 +4,11 @@ import dash_bootstrap_components as dbc
 
 from utils.data_loader import load_processing_storage, load_format_level_data, load_appraisal_data
 
-from utils.calculations import processing_metrics, risk_levels, preservation_levels, get_recommendation_kpis
+from utils.calculations import processing_metrics, get_recommendation_kpis
 
 from components.cards import create_kpi_card
 
-from components.charts import create_ranking_chart, create_donut_chart
+from components.charts import create_bar_chart, create_donut_chart
 
 # ------------------------------------
 # Register page
@@ -22,8 +22,7 @@ df = load_processing_storage()
 levels_df = load_format_level_data()
 appraisal_df = load_appraisal_data()
 
-risk_counts = risk_levels(levels_df)
-preservation_counts = preservation_levels(levels_df)
+
 metrics = processing_metrics(df)
 recommendation_kpis = get_recommendation_kpis(appraisal_df)
 
@@ -36,21 +35,29 @@ recommendation_fig = create_donut_chart(
       "recommendation_totals",
       "Preservation Recommendations Breakdown",
     )
-risk_fig = create_ranking_chart(
-    risk_counts, "Risk Level", "Number of Files", "Risk Levels"
+
+# 1. Clean Risk Data & Create Chart (use levels_df, not df)
+risk_df = levels_df[["Risk Level", "Risk Total"]].dropna()
+
+risk_fig = create_bar_chart(
+    risk_df, "Risk Level", "Risk Total", "Risk Levels"
 )
 
-risk_colors = {"Low": "#154a4a", "Medium": "#D6AB00", "High": "#B3021A"}
+risk_colors = {"Low": "#154a4a", "Moderate": "#D6AB00", "High": "#B3021A"}
 
 risk_fig.update_traces(
     width=0.4,
     marker_color=[
-        risk_colors.get(level, "#D6AB00") for level in risk_counts["Risk Level"]
+        risk_colors.get(str(level).strip(), "#D6AB00")
+        for level in risk_df["Risk Level"]
     ],
 )
 
-pres_fig = create_ranking_chart(
-    preservation_counts, "Preservation Level", "Number of Files", "Preservation Levels"
+# 2. Clean Preservation Data & Create Chart (use levels_df, not df)
+pres_df = levels_df[["Preservation Level", "Pres Total"]].dropna()
+
+pres_fig = create_bar_chart(
+    pres_df, "Preservation Level", "Pres Total", "Preservation Levels"
 )
 
 pres_colors = {"Full": "#154a4a", "Watch": "#D6AB00", "Basic": "#B3021A"}
@@ -58,8 +65,8 @@ pres_colors = {"Full": "#154a4a", "Watch": "#D6AB00", "Basic": "#B3021A"}
 pres_fig.update_traces(
     width=0.4,
     marker_color=[
-        pres_colors.get(level, "#D6AB00")
-        for level in preservation_counts["Preservation Level"]
+        pres_colors.get(str(level).strip(), "#D6AB00")
+        for level in pres_df["Preservation Level"]
     ],
 )
 
@@ -69,7 +76,7 @@ layout = dbc.Container(
         # KPI ROW
         dbc.Row(
             [
-                html.P("Last updated: 2026-08-20 | Next update: 2026-10-06", className="mb-4"),
+                html.P("Last updated: 2026-11-27", className="mb-4"),
                 html.H2("Highlights"),
                 
             ]

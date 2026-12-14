@@ -3,11 +3,15 @@ from dash import html
 import dash_bootstrap_components as dbc
 
 from callbacks.preservation_callbacks import register_preservation_callbacks
+
 from callbacks.processing_callbacks import register_processing_callbacks
+
+from callbacks.ram_callbacks import register_ram_callbacks
 
 from utils.data_loader import (
     load_pres_question_data,
     load_processing_storage,
+    load_dpc_ram_data
 )
 
 from components.footer import create_footer
@@ -29,31 +33,14 @@ app.title = "Digital Preservation Services Dashboard"
 # ===================================================
 # Navigation Configuration
 # ===================================================
-
-# Pages that appear inside Processing & Storage
-# processing_dropdown_pages = [
-#     "Processing and Storage",
-#     "Appraisal",
-# ]
-
-# # Pages that appear inside Preservation
-# preservation_dropdown_pages = [
-#     "Formats",
-# ]
-# Processing and storage is a direct navbar link
-processing_storage_page = "Processing and Storage"
-
-# Appraisal is a direct navbar link
-appraisal_page = "Appraisal"
-
 # Formats is a direct navbar link
 formats_page = "Formats"
 
 # Research Metrics is a direct navbar link
 dataset_metrics_page = "Dataset Metrics"
 
-# Metrics Info is a direct navbar link
-metrics_info_page = "Metrics Info"
+# DPC RAM is a direct navbar link
+dpc_ram_page = "DPC RAM Assessments"
 
 
 # ===================================================
@@ -101,25 +88,6 @@ def build_dropdown_items(page_names):
 
     return items
 
-
-# ===================================================
-# Build Processing & Storage Items
-# ===================================================
-
-# processing_items = build_dropdown_items(
-#     processing_dropdown_pages
-# )
-
-
-# ===================================================
-# Build Preservation Items
-# ===================================================
-
-# preservation_items = build_dropdown_items(
-#     preservation_dropdown_pages
-# )
-
-
 # ===================================================
 # Build Navbar Items
 # ===================================================
@@ -127,79 +95,29 @@ def build_dropdown_items(page_names):
 nav_items = []
 
 
-# ---------------------------------------------------
-# Processing & Storage
-# ---------------------------------------------------
+# ===================================================
+# Preservation Processing Dropdown
+# ===================================================
 
-# if processing_items:
+preservation_processing_pages = [
+    "Appraisal",
+    "Processing and Storage",
+]
 
-#     nav_items.append(
-#         dbc.DropdownMenu(
-#             children=processing_items,
-#             nav=True,
-#             in_navbar=True,
-#             label="Processing & Storage",
-#         )
-#     )
-
-
-# ---------------------------------------------------
-# Preservation
-# ---------------------------------------------------
-
-# if preservation_items:
-
-#     nav_items.append(
-#         dbc.DropdownMenu(
-#             children=preservation_items,
-#             nav=True,
-#             in_navbar=True,
-#             label="Preservation",
-#         )
-#     )
-
-
-
-appraisal_page = pages.get(
-   appraisal_page
+preservation_processing_items = build_dropdown_items(
+    preservation_processing_pages
 )
 
-if appraisal_page:
+if preservation_processing_items:
 
     nav_items.append(
-        dbc.NavItem(
-            dbc.NavLink(
-                "Appraisal & Reappraisal",
-                href=appraisal_page["path"],
-            )
+        dbc.DropdownMenu(
+            children=preservation_processing_items,
+            nav=True,
+            in_navbar=True,
+            label="Preservation Processing",
         )
     )
-
-processing_storage_page = pages.get(
-processing_storage_page
-)
-
-if processing_storage_page:
-
-    nav_items.append(
-        dbc.NavItem(
-            dbc.NavLink(
-                "Processing & Storage",
-                href=processing_storage_page["path"],
-            )
-        )
-    )
-
-# if processing_storage_page:
-
-#     nav_items.append(
-#         dbc.NavItem(
-#             dbc.NavLink(
-#                 "Formats",
-#                 href=research_page["path"],
-#             )
-#         )
-#     )
 
 # ---------------------------------------------------
 # Formats
@@ -239,26 +157,23 @@ if dataset_metrics_page:
         )
     )
 
-metrics_info_page = pages.get(
-    metrics_info_page
+# ---------------------------------------------------
+# DPC RAM Assessment
+# ---------------------------------------------------
+
+dpc_ram_page = pages.get(
+  dpc_ram_page
 )
 
-if metrics_info_page:
+if dpc_ram_page:
 
     nav_items.append(
         dbc.NavItem(
             dbc.NavLink(
-                "Metrics Info",
-                href=metrics_info_page["path"],
+                "DPC RAM Assessment",
+                href=dpc_ram_page["path"],
             )
         )
-    )
-
-else:
-
-    print(
-        "WARNING: Research Metrics page was not found "
-        "in dash.page_registry"
     )
 
 
@@ -339,13 +254,18 @@ register_preservation_callbacks(
     pres_df
 )
 
-
 processing_df = load_processing_storage()
 
 register_processing_callbacks(
     processing_df
 )
 
+ram_df = load_dpc_ram_data()
+
+register_ram_callbacks(
+    app,
+    ram_df
+)
 
 # ===================================================
 # Run Application
